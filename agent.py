@@ -4,6 +4,10 @@ from concurrent.futures import ThreadPoolExecutor
 from openai import OpenAI
 from dotenv import load_dotenv
 import os
+import sys
+
+# ====== 真实订单（模拟库） ======
+from order_db import extract_order_query, format_order_result, query_orders
 
 # ====== 加载密钥 ======
 load_dotenv()
@@ -83,8 +87,63 @@ def call_llm(prompt, user_input, user_id="default"):
     except Exception as e:
         print(f"API调用失败: {e}")
         return f"系统繁忙: {e}"
+
+
+def handle_query_order(user_input: str) -> str:
+    """
+    “查询真实订单”能力：
+    - 优先从用户输入提取：订单号 / 手机号 / 姓名
+    - 命中则返回订单详情（不依赖大模型）
+    - 未命中则引导用户补全关键信息
+    """
+    q = extract_order_query(user_input)
+    order_id, phone, customer_name = q.get("order_id"), q.get("phone"), q.get("customer_name")
+
+    if not any([order_id, phone, customer_name]):
+        return (
+            "【订单查询】\n"
+            "- 请提供任意一个信息以查询真实订单：订单号 / 手机号（11位）/ 收件人姓名\n"
+            "- 例如：查订单 ORD202604130001 或 手机 13800138000"
+        )
+
+    results = query_orders(order_id=order_id, phone=phone, customer_name=customer_name)
+
+    if not results:
+        provided = "、".join([x for x in [order_id, phone, customer_name] if x])
+        return (
+            "【订单查询未命中】\n"
+            f"- 已按你提供的信息查询：{provided}\n"
+            "- 建议你补充：完整订单号 或 绑定手机号（11位）"
+        )
+
+    if len(results) == 1:
+        return format_order_result(results[0])
+
+    # 多条匹配，返回列表让用户确认
+    lines = ["【订单查询结果（多条匹配）】", "- 请回复你要查询的订单号："]
+    for o in results[:10]:
+        lines.append(
+            f"  - {o.get('order_id')}｜{o.get('customer_name')}｜手机尾号{str(o.get('phone',''))[-4:]}｜{o.get('status')}"
+        )
+    return "\n".join(lines)
+
+
+def chat(user_input: str, user_id: str = "user1") -> str:
+    """统一对外的对话入口：先走工具能力，再走大模型。"""
+    intent, _task = recognize_intent(user_input)
+    if intent == "query_order":
+        return handle_query_order(user_input)
+    return call_llm(SYSTEM_PROMPT, user_input, user_id=user_id)
+
 # ====== 主对话循环 ======
 def chat_loop():
+    # Windows 控制台下尽量避免中文乱码（不影响 Web/Gradio）
+    try:
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
     print("====================================")
     print("   物流AI调度助手 v2.0 (真·AI版)")
     print("   输入问题，AI会智能回答")
@@ -102,8 +161,8 @@ def chat_loop():
         print(f"\n【任务拆解】：{task}")
         print("【AI思考中...】")
 
-        # 异步调用大模型
-        future = executor.submit(call_llm, SYSTEM_PROMPT, user_input,"user1")
+        # 异步调用（查订单走本地库，其它走大模型）
+        future = executor.submit(chat, user_input, "user1")
         result = future.result()
 
         # 输出结果

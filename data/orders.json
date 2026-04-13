@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "generated_at": "2026-04-13T07:14:01+00:00",
+  "orders": [
+    {
+      "order_id": "ORD202604130001",
+      "phone": "13800138000",
+      "customer_name": "张三",
+      "origin": "上海-浦东",
+      "destination": "北京-朝阳",
+      "carrier": "顺丰",
+      "status": "运输中",
+      "last_update": "2026-04-13T07:14:01+00:00",
+      "eta": "2026-04-14",
+      "tracking_events": [
+        {
+          "time": "2026-04-13T02:10:00+00:00",
+          "location": "上海-浦东",
+          "event": "已揽收"
+        },
+        {
+          "time": "2026-04-13T06:30:00+00:00",
+          "location": "上海转运中心",
+          "event": "已发出"
+        }
+      ]
+    },
+    {
+      "order_id": "ORD202604130002",
+      "phone": "13900139000",
+      "customer_name": "李四",
+      "origin": "广州-天河",
+      "destination": "深圳-南山",
+      "carrier": "中通",
+      "status": "派送中",
+      "last_update": "2026-04-13T07:14:01+00:00",
+      "eta": "2026-04-13",
+      "tracking_events": [
+        {
+          "time": "2026-04-12T23:05:00+00:00",
+          "location": "广州-天河",
+          "event": "已揽收"
+        },
+        {
+          "time": "2026-04-13T03:20:00+00:00",
+          "location": "深圳分拨中心",
+          "event": "到达"
+        },
+        {
+          "time": "2026-04-13T07:40:00+00:00",
+          "location": "深圳-南山",
+          "event": "派送中"
+        }
+      ]
+    },
+    {
+      "order_id": "ORD202604130003",
+      "phone": "13700137000",
+      "customer_name": "王五",
+      "origin": "成都-武侯",
+      "destination": "重庆-渝中",
+      "carrier": "圆通",
+      "status": "已签收",
+      "last_update": "2026-04-13T07:14:01+00:00",
+      "eta": "2026-04-12",
+      "tracking_events": [
+        {
+          "time": "2026-04-11T12:00:00+00:00",
+          "location": "成都-武侯",
+          "event": "已揽收"
+        },
+        {
+          "time": "2026-04-12T05:10:00+00:00",
+          "location": "重庆转运中心",
+          "event": "到达"
+        },
+        {
+          "time": "2026-04-12T09:30:00+00:00",
+          "location": "重庆-渝中",
+          "event": "已签收"
+        }
+      ]
+    }
+  ]
+}
