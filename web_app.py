@@ -1,11 +1,16 @@
 import gradio as gr
+from dotenv import load_dotenv
 from openai import OpenAI
 
+load_dotenv()
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
+if not DEEPSEEK_API_KEY:
+    print("⚠️ 警告：没有找到API密钥，请检查.env文件")
+
 client = OpenAI(
-    api_key="sk-21fb32d856b94c08b7eb2f0a8d2ba978",  
+    api_key=DEEPSEEK_API_KEY,
     base_url="https://api.deepseek.com"
 )
-
 SYSTEM_PROMPT = """
 你是专业的物流AI调度指挥官，精通快递配送全链路优化。
 用户输入物流相关问题，你必须给出专业、可落地的分析和解决方案。
