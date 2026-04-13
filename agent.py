@@ -45,7 +45,6 @@ def recognize_intent(user_input):
 cache = TTLCache(maxsize=100, ttl=300)
 executor = ThreadPoolExecutor(max_workers=8)
 
-# 在文件最上面加一行（和其他import一起）
 from datetime import datetime
 
 # 用来存每个人的对话历史
